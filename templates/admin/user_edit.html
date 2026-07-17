@@ -1,0 +1,52 @@
+{{template "admin.html" .}}
+{{define "content"}}
+{{if .Error}}<div class="alert alert-error">⚠ {{.Error}}</div>{{end}}
+
+<div class="admin-card" style="max-width: 600px;">
+    <h3 class="admin-card-title">Modifier l'utilisateur : {{.EditUser.Username}}</h3>
+    <form method="POST" action="/admin/users/{{.EditUser.ID}}/save" class="admin-form">
+        {{if eq .EditUser.ID 1}}
+        <div class="alert alert-warning" style="margin-bottom: 24px;">
+            Cet utilisateur est l'Admin principal. Souhaité par le système, vous ne pouvez modifier que son mot de
+            passe.
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nom Utilisateur</label>
+            <input type="text" class="form-input" value="{{.EditUser.Username}}" disabled>
+        </div>
+        <div class="form-group" style="margin-top: 16px;">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" value="{{.EditUser.Email}}" disabled>
+        </div>
+        {{else}}
+        <div class="form-group">
+            <label class="form-label">Nom Utilisateur</label>
+            <input type="text" name="username" class="form-input" value="{{.EditUser.Username}}" required>
+        </div>
+        <div class="form-group" style="margin-top: 16px;">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-input" value="{{.EditUser.Email}}" required>
+        </div>
+        <div class="form-group" style="margin-top: 16px;">
+            <label class="form-label">Rôle</label>
+            <select name="role" class="form-select">
+                <option value="member" {{if eq .EditUser.Role "member" }}selected{{end}}>Membre</option>
+                <option value="admin" {{if eq .EditUser.Role "admin" }}selected{{end}}>Admin</option>
+            </select>
+        </div>
+        {{end}}
+
+        <div class="form-group" style="margin-top: 16px;">
+            <label class="form-label">Nouveau Mot de Passe</label>
+            <input type="password" name="password" class="form-input"
+                placeholder="(Optionnel) Laissez vide pour ne pas modifier" minlength="6">
+            <span class="form-hint">Remplissez ce champ uniquement pour changer le mot de passe actuel.</span>
+        </div>
+
+        <div class="form-actions" style="margin-top: 24px;">
+            <button type="submit" class="btn btn-primary">💾 Mettre à jour l'utilisateur</button>
+            <a href="/admin/users" class="btn btn-ghost">Annuler</a>
+        </div>
+    </form>
+</div>
+{{end}}

@@ -67,6 +67,7 @@ func main() {
 	mux.HandleFunc("GET /admin", withAdmin(handlers.AdminDashboard))
 	mux.HandleFunc("GET /admin/settings", withAdmin(handlers.AdminSettings))
 	mux.HandleFunc("POST /admin/settings/save", withAdmin(handlers.AdminSettingsSave))
+	mux.HandleFunc("POST /admin/settings/password", withAdmin(handlers.AdminSettingsPassword))
 	mux.HandleFunc("GET /admin/articles", withAdmin(handlers.AdminArticles))
 	mux.HandleFunc("GET /admin/articles/new", withAdmin(handlers.AdminArticleNew))
 	mux.HandleFunc("GET /admin/articles/{id}/edit", withAdmin(handlers.AdminArticleEdit))
@@ -82,6 +83,8 @@ func main() {
 	mux.HandleFunc("POST /admin/pages/{id}/delete", withAdmin(handlers.AdminPageDelete))
 	mux.HandleFunc("GET /admin/users", withAdmin(handlers.AdminUsers))
 	mux.HandleFunc("POST /admin/users/new", withAdmin(handlers.AdminUserCreate))
+	mux.HandleFunc("GET /admin/users/{id}/edit", withAdmin(handlers.AdminUserEdit))
+	mux.HandleFunc("POST /admin/users/{id}/save", withAdmin(handlers.AdminUserSave))
 	mux.HandleFunc("POST /admin/users/{id}/role", withAdmin(handlers.AdminUserUpdateRole))
 	mux.HandleFunc("POST /admin/users/{id}/delete", withAdmin(handlers.AdminUserDelete))
 

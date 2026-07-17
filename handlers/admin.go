@@ -33,11 +33,12 @@ func AdminSettingsSave(w http.ResponseWriter, r *http.Request) {
 	}
 
 	settings := map[string]string{
-		"site_name":     r.FormValue("site_name"),
-		"site_logo":     r.FormValue("site_logo"),
-		"site_favicon":  r.FormValue("site_favicon"),
-		"hero_title":    r.FormValue("hero_title"),
-		"hero_subtitle": r.FormValue("hero_subtitle"),
+		"site_name":        r.FormValue("site_name"),
+		"site_logo":        r.FormValue("site_logo"),
+		"site_favicon":     r.FormValue("site_favicon"),
+		"hero_title":       r.FormValue("hero_title"),
+		"hero_subtitle":    r.FormValue("hero_subtitle"),
+		"custom_head_code": r.FormValue("custom_head_code"),
 	}
 
 	if err := models.UpdateSettings(settings); err != nil {
@@ -45,6 +46,22 @@ func AdminSettingsSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, "/admin/settings?success=1", http.StatusSeeOther)
+}
+
+func AdminSettingsPassword(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+	user := middleware.GetUser(r)
+	newPass := r.FormValue("new_password")
+	if len(newPass) >= 6 {
+		hash, _ := bcrypt.GenerateFromPassword([]byte(newPass), 12)
+		models.UpdateUserPassword(user.ID, string(hash))
+		http.Redirect(w, r, "/admin/settings?success=2", http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, "/admin/settings?error=Mot+de+passe+trop+court", http.StatusSeeOther)
 }
 
 func AdminDashboard(w http.ResponseWriter, r *http.Request) {
@@ -404,6 +421,63 @@ func AdminUserDelete(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/admin/users?flash=Impossible+de+supprimer+votre+propre+compte", http.StatusFound)
 		return
 	}
+	if id == 1 {
+		http.Redirect(w, r, "/admin/users?flash=Impossible+de+supprimer+le+compte+principal", http.StatusFound)
+		return
+	}
 	models.DeleteUser(id)
 	http.Redirect(w, r, "/admin/users?flash=Utilisateur+supprimé", http.StatusFound)
+}
+
+func AdminUserEdit(w http.ResponseWriter, r *http.Request) {
+	user := middleware.GetUser(r)
+	id, _ := strconv.Atoi(r.PathValue("id"))
+	editUser, err := models.GetUserByID(id)
+	if err != nil || editUser == nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	navPages, _ := models.GetNavPages()
+	templates.Render(w, r, "admin/user_edit.html", map[string]interface{}{
+		"Title":    "Modifier Utilisateur",
+		"User":     user,
+		"EditUser": editUser,
+		"NavPages": navPages,
+		"Error":    r.URL.Query().Get("error"),
+	})
+}
+
+func AdminUserSave(w http.ResponseWriter, r *http.Request) {
+	r.ParseForm()
+	id, _ := strconv.Atoi(r.PathValue("id"))
+
+	username := strings.TrimSpace(r.FormValue("username"))
+	email := strings.TrimSpace(r.FormValue("email"))
+	role := r.FormValue("role")
+	password := r.FormValue("password")
+
+	editUser, _ := models.GetUserByID(id)
+	if editUser == nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	if id != 1 {
+		if username == "" || email == "" {
+			http.Redirect(w, r, fmt.Sprintf("/admin/users/%d/edit?error=Nom+et+email+requis", id), http.StatusFound)
+			return
+		}
+		if role != "admin" && role != "member" {
+			role = "member"
+		}
+		models.UpdateUser(id, username, email, role)
+	}
+
+	if password != "" && len(password) >= 6 {
+		hash, _ := bcrypt.GenerateFromPassword([]byte(password), 12)
+		models.UpdateUserPassword(id, string(hash))
+	}
+
+	http.Redirect(w, r, "/admin/users?flash=Utilisateur+mis+à+jour+✓", http.StatusFound)
 }

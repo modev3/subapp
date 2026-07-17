@@ -72,6 +72,16 @@ func UpdateUserRole(id int, role string) error {
 	return err
 }
 
+func UpdateUserPassword(id int, hash string) error {
+	_, err := database.DB.Exec(`UPDATE users SET password_hash = ? WHERE id = ?`, hash, id)
+	return err
+}
+
+func UpdateUser(id int, username, email, role string) error {
+	_, err := database.DB.Exec(`UPDATE users SET username = ?, email = ?, role = ? WHERE id = ?`, username, email, role, id)
+	return err
+}
+
 func DeleteUser(id int) error {
 	_, err := database.DB.Exec(`DELETE FROM users WHERE id = ?`, id)
 	return err

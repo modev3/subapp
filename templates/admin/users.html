@@ -69,12 +69,14 @@
                             <option value="admin" {{if eq .Role "admin" }}selected{{end}}>Admin</option>
                         </select>
                     </form>
+                    <a href="/admin/users/{{.ID}}/edit" class="btn-icon" title="Modifier">✏️</a>
                     <form method="POST" action="/admin/users/{{.ID}}/delete" style="display:inline"
                         onsubmit="return confirm('Supprimer cet utilisateur ?')">
                         <button type="submit" class="btn-icon btn-icon-danger">🗑</button>
                     </form>
                     {{else}}
                     <span class="text-muted">(vous)</span>
+                    <a href="/admin/users/{{.ID}}/edit" class="btn-icon" title="Modifier">✏️</a>
                     {{end}}
                 </td>
             </tr>
