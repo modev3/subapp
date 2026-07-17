@@ -1,0 +1,65 @@
+{{template "admin.html" .}}
+{{define "content"}}
+{{if .Flash}}<div class="alert alert-success">✓ {{.Flash}}</div>{{end}}
+{{if .Error}}<div class="alert alert-error">⚠ {{.Error}}</div>{{end}}
+
+<div class="admin-toolbar">
+    <a href="/admin/articles/new" class="btn btn-primary">+ Nouvel article</a>
+</div>
+
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Statut</th>
+                <th>Vues</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Articles}}
+            <tr>
+                <td><a href="/article/{{.Slug}}" target="_blank" class="table-link">{{.Title}}</a></td>
+                <td>
+                    {{if .CategoryName}}
+                    <span class="badge-cat"
+                        style="background: {{.CategoryColor}}22; color: {{.CategoryColor}}">{{.CategoryName}}</span>
+                    {{else}}<span class="text-muted">—</span>{{end}}
+                </td>
+                <td>
+                    <span class="status-badge status-{{.Status}}">{{.Status}}</span>
+                </td>
+                <td>{{.Views}}</td>
+                <td>{{formatDate .CreatedAt}}</td>
+                <td class="table-actions">
+                    <a href="/admin/articles/{{.ID}}/edit" class="btn-icon" title="Modifier">✏️</a>
+                    <form method="POST" action="/admin/articles/{{.ID}}/delete" style="display:inline"
+                        onsubmit="return confirm('Supprimer cet article ?')">
+                        <button type="submit" class="btn-icon btn-icon-danger" title="Supprimer">🗑</button>
+                    </form>
+                </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="6" class="table-empty">Aucun article</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+
+<div class="pagination">
+    {{if gt .Page 1}}
+    <a href="?page={{sub .Page 1}}" class="page-btn">←</a>
+    {{end}}
+    {{if gt .TotalPages 1}}
+    <span class="page-btn active">{{.Page}} / {{.TotalPages}}</span>
+    {{end}}
+    {{if lt .Page .TotalPages}}
+    <a href="?page={{add .Page 1}}" class="page-btn">→</a>
+    {{end}}
+</div>
+{{end}}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} — Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/app.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+    <!-- TinyMCE Open Source -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.1.1/tinymce.min.js" referrerpolicy="origin"></script>
+</head>
+
+<body class="admin-body">
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="/">✍ {{.SiteName}}</a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin" class="sidebar-link {{if eq .CurrentPath `/admin`}}active{{end}}">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="/admin/articles"
+                    class="sidebar-link {{if hasPrefix .CurrentPath `/admin/articles`}}active{{end}}">
+                    <span>📝</span> Articles
+                </a>
+                <a href="/admin/categories"
+                    class="sidebar-link {{if hasPrefix .CurrentPath `/admin/categories`}}active{{end}}">
+                    <span>🏷</span> Catégories
+                </a>
+                <a href="/admin/pages" class="sidebar-link {{if hasPrefix .CurrentPath `/admin/pages`}}active{{end}}">
+                    <span>📄</span> Pages
+                </a>
+                <a href="/admin/users" class="sidebar-link {{if hasPrefix .CurrentPath `/admin/users`}}active{{end}}">
+                    <span>👥</span> Utilisateurs
+                </a>
+                <a href="/admin/settings"
+                    class="sidebar-link {{if hasPrefix .CurrentPath `/admin/settings`}}active{{end}}">
+                    <span>⚙️</span> Paramètres
+                </a>
+                <div class="sidebar-divider"></div>
+                <a href="/" class="sidebar-link"><span>🌐</span> Voir le site</a>
+                <a href="/logout" class="sidebar-link"><span>🚪</span> Déconnexion</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar-sm">{{if .CurrentUser}}{{slice .CurrentUser.Username 0 1}}{{end}}</span>
+                <span>{{if .CurrentUser}}{{.CurrentUser.Username}}{{end}}</span>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <h1 class="admin-page-title">{{.Title}}</h1>
+                <div class="admin-topbar-actions">
+                    <a href="/admin/articles/new" class="btn btn-primary btn-sm">+ Nouvel article</a>
+                </div>
+            </header>
+            <div class="admin-content">
+                {{template "content" .}}
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

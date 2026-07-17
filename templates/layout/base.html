@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    {{if .MetaDesc}}
+    <meta name="description" content="{{.MetaDesc}}">{{end}}
+    {{if .Canonical}}
+    <link rel="canonical" href="https://{{.Host}}{{.Canonical}}">{{end}}
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{.Title}}">
+    {{if .MetaDesc}}
+    <meta property="og:description" content="{{.MetaDesc}}">{{end}}
+    <meta property="og:type" content="website">
+    {{if .OgImage}}
+    <meta property="og:image" content="{{.OgImage}}">{{end}}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{.Title}}">
+    {{if .MetaDesc}}
+    <meta name="twitter:description" content="{{.MetaDesc}}">{{end}}
+
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.rss">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/app.css">
+    {{$fav := index .Settings "site_favicon"}}
+    {{if $fav}}
+    {{if or (hasPrefix $fav "http") (hasPrefix $fav "/")}}
+    <link rel="icon" href="{{$fav}}">
+    {{else}}
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>{{$fav}}</text></svg>">
+    {{end}}
+    {{else}}
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✍️</text></svg>">
+    {{end}}
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container navbar-inner">
+            <a href="/" class="navbar-brand">
+                {{ $siteLogo := index .Settings "site_logo" }}
+                {{if $siteLogo}}
+                <img src="{{$siteLogo}}" alt="{{.SiteName}}" style="height: 32px; width: auto; object-fit: contain;">
+                {{else}}
+                <span class="brand-icon">✍</span>
+                <span>{{.SiteName}}</span>
+                {{end}}
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Menu" onclick="
+                document.getElementById('navLinks').classList.toggle('open'); 
+                const act = document.querySelector('.nav-actions'); if(act) act.classList.toggle('open'); 
+                this.textContent = this.textContent.trim() === '☰' ? '✕' : '☰';
+            ">☰</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/blog" class="nav-link {{if eq .Active " blog"}}active{{end}}">Blog</a></li>
+                {{range .NavPages}}
+                <li><a href="/p/{{.Slug}}" class="nav-link">{{.Title}}</a></li>
+                {{end}}
+            </ul>
+            <div class="nav-actions">
+                {{if .CurrentUser}}
+                {{if eq .CurrentUser.Role "admin"}}
+                <a href="/admin" class="btn btn-ghost btn-sm">Admin</a>
+                {{end}}
+                <a href="/member" class="btn btn-ghost btn-sm">Mon espace</a>
+                <a href="/logout" class="btn btn-outline btn-sm">Déconnexion</a>
+                {{else}}
+                <a href="/login" class="btn btn-primary btn-sm">Connexion</a>
+                {{end}}
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {{template "content" .}}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    {{ $siteLogoF := index .Settings "site_logo" }}
+                    {{if $siteLogoF}}
+                    <img src="{{$siteLogoF}}" alt="{{.SiteName}}"
+                        style="height: 24px; opacity: 0.8; filter: grayscale(1);">
+                    {{else}}
+                    <span class="brand-icon">✍</span>
+                    {{end}}
+                    <span>{{.SiteName}}</span>
+                </div>
+                <div class="footer-links">
+                    <a href="/blog">Blog</a>
+                    <a href="/sitemap.xml">Sitemap</a>
+                    <a href="/robots.txt">Robots.txt</a>
+                </div>
+                <p class="footer-copy">© {{.Year}} {{.SiteName}}. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

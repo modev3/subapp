@@ -1,0 +1,76 @@
+{{template "base.html" .}}
+{{define "content"}}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Blog</h1>
+            <p class="page-subtitle">{{.Total}} article{{if gt .Total 1}}s{{end}} publiés</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <a href="/blog" class="filter-btn {{if eq .Active " blog"}}active{{end}}">Tous</a>
+            {{range .Categories}}
+            <a href="/categorie/{{.Slug}}" class="filter-btn" style="--cat-color: {{.Color}}">{{.Name}}</a>
+            {{end}}
+        </div>
+
+        {{if .Articles}}
+        <div class="articles-grid">
+            {{range .Articles}}
+            <article class="article-card">
+                {{if .FeaturedImage}}
+                <div class="article-card-img">
+                    <img src="{{.FeaturedImage}}" alt="{{.Title}}" loading="lazy">
+                </div>
+                {{else}}
+                <div class="article-card-img article-card-img-placeholder"
+                    style="background: linear-gradient(135deg, {{.CategoryColor}}22, {{.CategoryColor}}44)">
+                    <span class="placeholder-icon">📝</span>
+                </div>
+                {{end}}
+                <div class="article-card-body">
+                    {{if .CategoryName}}
+                    <a href="/categorie/{{.CategorySlug}}" class="article-tag"
+                        style="background: {{.CategoryColor}}22; color: {{.CategoryColor}}">{{.CategoryName}}</a>
+                    {{end}}
+                    <h2 class="article-card-title">
+                        <a href="/article/{{.Slug}}">{{.Title}}</a>
+                    </h2>
+                    {{if .Excerpt}}<p class="article-card-excerpt">{{truncate .Excerpt 120}}</p>{{end}}
+                    <div class="article-meta">
+                        <span class="meta-author">{{.AuthorName}}</span>
+                        <span class="meta-sep">·</span>
+                        <span class="meta-date">{{formatDate .CreatedAt}}</span>
+                        <span class="meta-sep">·</span>
+                        <span class="meta-views">👁 {{.Views}}</span>
+                    </div>
+                </div>
+            </article>
+            {{end}}
+        </div>
+
+        <!-- Pagination -->
+        {{if gt .TotalPages 1}}
+        <div class="pagination">
+            {{if gt .Page 1}}
+            <a href="/blog?page={{sub .Page 1}}" class="page-btn">← Précédent</a>
+            {{end}}
+            {{range seq .TotalPages}}
+            <a href="/blog?page={{.}}" class="page-btn {{if eq . $.Page}}active{{end}}">{{.}}</a>
+            {{end}}
+            {{if lt .Page .TotalPages}}
+            <a href="/blog?page={{add .Page 1}}" class="page-btn">Suivant →</a>
+            {{end}}
+        </div>
+        {{end}}
+
+        {{else}}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>Aucun article</h3>
+        </div>
+        {{end}}
+    </div>
+</section>
+{{end}}

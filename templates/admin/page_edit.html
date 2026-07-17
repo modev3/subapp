@@ -1,0 +1,117 @@
+{{template "admin.html" .}}
+{{define "content"}}
+{{if .Error}}<div class="alert alert-error">⚠ {{.Error}}</div>{{end}}
+
+<form method="POST" {{if .Page}}action="/admin/pages/{{.Page.ID}}/save" {{else}}action="/admin/pages/0/save" {{end}}
+    class="admin-form">
+    <div class="form-grid-2">
+        <div class="form-col-main">
+            <div class="form-group">
+                <label class="form-label">Titre *</label>
+                <input type="text" name="title" class="form-input" value="{{if .Page}}{{.Page.Title}}{{end}}" required
+                    placeholder="Ma page" id="pageTitle">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Slug (URL)</label>
+                <input type="text" name="slug" class="form-input" value="{{if .Page}}{{.Page.Slug}}{{end}}"
+                    placeholder="ma-page" id="pageSlug">
+                <span class="form-hint">Accessible via /p/votre-slug</span>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Contenu HTML</label>
+                <div class="page-editor-tabs">
+                    <button type="button" class="tab-btn active" onclick="switchTab('visual')">Visuel</button>
+                    <button type="button" class="tab-btn" onclick="switchTab('code')">HTML brut</button>
+                </div>
+                <textarea name="content" id="pageContent" class="form-textarea"
+                    rows="25">{{if .Page}}{{.Page.Content}}{{end}}</textarea>
+            </div>
+        </div>
+        <div class="form-col-side">
+            <div class="admin-card">
+                <h3 class="admin-card-title">Paramètres</h3>
+                <div class="form-group">
+                    <label class="form-label">Statut</label>
+                    <select name="status" class="form-select">
+                        <option value="draft" {{if .Page}}{{if eq .Page.Status "draft" }}selected{{end}}{{end}}>
+                            Brouillon</option>
+                        <option value="published" {{if .Page}}{{if eq .Page.Status "published" }}selected{{end}}{{end}}>
+                            Publié</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label form-label-inline">
+                        <input type="checkbox" name="show_in_nav" value="1" {{if .Page}}{{if
+                            .Page.ShowInNav}}checked{{end}}{{end}}>
+                        Afficher dans la navigation
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ordre de navigation</label>
+                    <input type="number" name="nav_order" class="form-input"
+                        value="{{if .Page}}{{.Page.NavOrder}}{{else}}0{{end}}" min="0">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-full">💾 Sauvegarder</button>
+                    <a href="/admin/pages" class="btn btn-ghost btn-full">Annuler</a>
+                </div>
+            </div>
+            <div class="admin-card admin-card-seo">
+                <h3 class="admin-card-title">🔍 SEO</h3>
+                <div class="form-group">
+                    <label class="form-label">Meta Title</label>
+                    <input type="text" name="meta_title" class="form-input" maxlength="60"
+                        value="{{if .Page}}{{.Page.MetaTitle}}{{end}}" placeholder="Titre SEO...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Meta Description</label>
+                    <textarea name="meta_desc" class="form-textarea" rows="3" maxlength="160"
+                        placeholder="Description SEO...">{{if .Page}}{{.Page.MetaDesc}}{{end}}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    document.getElementById('pageTitle').addEventListener('input', function () {
+        const s = document.getElementById('pageSlug');
+        if (!s._touched) {
+            s.value = this.value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        }
+    });
+    document.getElementById('pageSlug').addEventListener('input', function () { this._touched = true; });
+
+    const tinymceConfig = {
+        selector: '#pageContent',
+        height: 600,
+        skin: 'oxide-dark',
+        content_css: 'dark',
+        plugins: ['advlist', 'autolink', 'lists', 'link', 'image', 'code', 'fullscreen', 'table', 'wordcount'],
+        toolbar: 'undo redo | blocks | bold italic | link image | alignleft aligncenter alignright | bullist numlist | code fullscreen',
+        content_style: 'body { font-family: Inter, sans-serif; font-size: 16px; background: #0f0f17; color: #e2e8f0; }',
+        branding: false,
+        promotion: false
+    };
+
+    function switchTab(mode) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+
+        if (mode === 'code') {
+            const ed = tinymce.get('pageContent');
+            if (ed) {
+                ed.save();
+                ed.remove();
+            }
+        } else {
+            const ed = tinymce.get('pageContent');
+            if (!ed) {
+                tinymce.init(tinymceConfig);
+            }
+        }
+    }
+
+    tinymce.init(tinymceConfig);
+</script>
+{{end}}

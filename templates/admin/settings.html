@@ -1,0 +1,58 @@
+{{template "admin.html" .}}
+{{define "content"}}
+{{ $siteName := index .Settings "site_name" }}
+{{ $siteLogo := index .Settings "site_logo" }}
+{{ $siteFavicon := index .Settings "site_favicon" }}
+{{ $heroTitle := index .Settings "hero_title" }}
+{{ $heroSubtitle := index .Settings "hero_subtitle" }}
+
+{{if .Flash}}<div class="alert alert-success">✓ {{.Flash}}</div>{{end}}
+<div class="admin-card">
+    <h3 class="admin-card-title">Configuration Globale</h3>
+    <p class="text-muted" style="margin-bottom: 24px;">Configurez le nom de l'application, les logos et la page
+        d'accueil public.</p>
+
+    <form method="POST" action="/admin/settings/save" class="admin-form">
+        <div class="form-grid-2">
+            <div class="form-col-main">
+                <div class="form-group">
+                    <label class="form-label">Nom du site</label>
+                    <input type="text" name="site_name" class="form-input" value="{{$siteName}}"
+                        placeholder="Mon Super Blog" required>
+                    <span class="form-hint">Nom global qui s'affiche dans le header et navigue partout.</span>
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label class="form-label">Site Logo (URL de l'image)</label>
+                    <input type="text" name="site_logo" class="form-input" value="{{$siteLogo}}"
+                        placeholder="/static/img/logo.png">
+                    <span class="form-hint">Optionnel. S'il est fourni, remplace le nom du site dans la barre de
+                        navigation.</span>
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label class="form-label">Favicon (Emoji ou URL de l'image)</label>
+                    <input type="text" name="site_favicon" class="form-input" value="{{$siteFavicon}}" placeholder="⚙️">
+                    <span class="form-hint">Vous pouvez mettre un Emoji (ex: 🚀) ou un lien vers un `.ico`.</span>
+                </div>
+            </div>
+
+            <div class="admin-card" style="margin-bottom: 0;">
+                <h3 class="admin-card-title">✨ Hero Homepage</h3>
+                <div class="form-group">
+                    <label class="form-label">Titre Principal</label>
+                    <input type="text" name="hero_title" class="form-input" value="{{$heroTitle}}"
+                        placeholder="Bienvenue...">
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label class="form-label">Sous-titre (Description)</label>
+                    <textarea name="hero_subtitle" class="form-textarea" rows="4">{{$heroSubtitle}}</textarea>
+                </div>
+
+                <div class="form-actions" style="margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary btn-full">💾 Sauvegarder les paramètres</button>
+                    <a href="/admin" class="btn btn-ghost btn-full">Annuler</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{{end}}

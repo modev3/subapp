@@ -1,0 +1,131 @@
+{{template "admin.html" .}}
+{{define "content"}}
+{{if .Flash}}<div class="alert alert-success">✓ {{.Flash}}</div>{{end}}
+{{if .Error}}<div class="alert alert-error">⚠ {{.Error}}</div>{{end}}
+
+<div class="admin-two-col">
+    <!-- Add/Edit form -->
+    <div class="admin-card">
+        <h3 class="admin-card-title">Nouvelle catégorie</h3>
+        <form method="POST" action="/admin/categories/0/save" class="admin-form">
+            <div class="form-group">
+                <label class="form-label">Nom *</label>
+                <input type="text" name="name" class="form-input" placeholder="Développement Web" required id="catName">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Slug</label>
+                <input type="text" name="slug" class="form-input" placeholder="developpement-web" id="catSlug">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-textarea" rows="2"
+                    placeholder="Description courte..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Couleur</label>
+                <div class="color-input-group">
+                    <input type="color" name="color" class="color-picker" value="#7c3aed">
+                    <input type="text" class="form-input" value="#7c3aed" id="colorText" style="flex:1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Meta Title</label>
+                <input type="text" name="meta_title" class="form-input" placeholder="SEO title...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Meta Description</label>
+                <textarea name="meta_desc" class="form-textarea" rows="2" placeholder="SEO description..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Créer la catégorie</button>
+        </form>
+    </div>
+
+    <!-- List -->
+    <div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Slug</th>
+                        <th>Articles</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Categories}}
+                    <tr>
+                        <td>
+                            <span class="cat-dot" style="background: {{.Color}}"></span>
+                            <a href="/categorie/{{.Slug}}" target="_blank" class="table-link">{{.Name}}</a>
+                        </td>
+                        <td><code class="code-sm">{{.Slug}}</code></td>
+                        <td>{{.ArticleCount}}</td>
+                        <td class="table-actions">
+                            <button class="btn-icon"
+                                onclick="editCategory({{.ID}}, '{{.Name}}', '{{.Slug}}', '{{.Color}}')"
+                                title="Modifier">✏️</button>
+                            <form method="POST" action="/admin/categories/{{.ID}}/delete" style="display:inline"
+                                onsubmit="return confirm('Supprimer ?')">
+                                <button type="submit" class="btn-icon btn-icon-danger" title="Supprimer">🗑</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="4" class="table-empty">Aucune catégorie</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Edit modal -->
+<div class="modal" id="editModal">
+    <div class="modal-card">
+        <h3 class="admin-card-title">Modifier la catégorie</h3>
+        <form method="POST" id="editForm" class="admin-form">
+            <input type="hidden" name="name" id="editName">
+            <div class="form-group">
+                <label class="form-label">Nom</label>
+                <input type="text" name="name" class="form-input" id="editNameInput" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Slug</label>
+                <input type="text" name="slug" class="form-input" id="editSlugInput">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Couleur</label>
+                <input type="color" name="color" class="color-picker" id="editColor">
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">Sauvegarder</button>
+                <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('catName').addEventListener('input', function () {
+        const slug = document.getElementById('catSlug');
+        if (!slug._touched) {
+            slug.value = this.value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        }
+    });
+    document.getElementById('catSlug').addEventListener('input', function () { this._touched = true; });
+
+    function editCategory(id, name, slug, color) {
+        document.getElementById('editForm').action = '/admin/categories/' + id + '/save';
+        document.getElementById('editNameInput').value = name;
+        document.getElementById('editSlugInput').value = slug;
+        document.getElementById('editColor').value = color;
+        document.getElementById('editModal').classList.add('show');
+    }
+    function closeModal() {
+        document.getElementById('editModal').classList.remove('show');
+    }
+</script>
+{{end}}

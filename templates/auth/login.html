@@ -1,0 +1,30 @@
+{{template "base.html" .}}
+{{define "content"}}
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">👤</div>
+                <h1 class="auth-title">Connexion</h1>
+                <p class="auth-subtitle">Bienvenue, ravi de vous revoir !</p>
+            </div>
+            {{if .Error}}
+            <div class="alert alert-error">⚠ {{.Error}}</div>
+            {{end}}
+            <form method="POST" action="/login" class="auth-form">
+                <input type="hidden" name="next" value="{{.Next}}">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-input" placeholder="votre@email.com" required
+                        autofocus>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" name="password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+            </form>
+        </div>
+    </div>
+</section>
+{{end}}

@@ -1,0 +1,124 @@
+{{template "admin.html" .}}
+{{define "content"}}
+{{if .Error}}<div class="alert alert-error">⚠ {{.Error}}</div>{{end}}
+
+<form method="POST" {{if .Article}}action="/admin/articles/{{.Article.ID}}/save" {{else}}action="/admin/articles/0/save"
+    {{end}} class="admin-form">
+    <div class="form-grid-2">
+        <!-- Left column -->
+        <div class="form-col-main">
+            <div class="form-group">
+                <label class="form-label">Titre *</label>
+                <input type="text" name="title" class="form-input" value="{{if .Article}}{{.Article.Title}}{{end}}"
+                    required placeholder="Titre de l'article" id="articleTitle">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Slug (URL)</label>
+                <input type="text" name="slug" class="form-input slug-field"
+                    value="{{if .Article}}{{.Article.Slug}}{{end}}" placeholder="url-de-larticle" id="articleSlug">
+                <span class="form-hint">Laissez vide pour générer automatiquement</span>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Contenu</label>
+                <textarea name="content" id="content" class="form-textarea"
+                    rows="20">{{if .Article}}{{.Article.Content}}{{end}}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Extrait</label>
+                <textarea name="excerpt" class="form-textarea" rows="3"
+                    placeholder="Résumé court de l'article...">{{if .Article}}{{.Article.Excerpt}}{{end}}</textarea>
+            </div>
+        </div>
+
+        <!-- Right column -->
+        <div class="form-col-side">
+            <div class="admin-card">
+                <h3 class="admin-card-title">Publication</h3>
+                <div class="form-group">
+                    <label class="form-label">Statut</label>
+                    <select name="status" class="form-select">
+                        <option value="draft" {{if .Article}}{{if eq .Article.Status "draft" }}selected{{end}}{{end}}>
+                            Brouillon</option>
+                        <option value="published" {{if .Article}}{{if eq .Article.Status "published"
+                            }}selected{{end}}{{end}}>Publié</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Catégorie</label>
+                    <select name="category_id" class="form-select">
+                        <option value="0">— Aucune —</option>
+                        {{range .Categories}}
+                        <option value="{{.ID}}" {{if $.Article}}{{if $.Article.CategoryID.Valid}}{{if eq
+                            $.Article.CategoryID.Int64 (int64 .ID)}}selected{{end}}{{end}}{{end}}>{{.Name}}</option>
+                        {{end}}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tags (séparés par virgules)</label>
+                    <input type="text" name="tags" class="form-input" placeholder="go, web, tutorial"
+                        value="{{if .Article}}{{range $i, $t := .Article.Tags}}{{if $i}}, {{end}}{{$t.Name}}{{end}}{{end}}">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-full">💾 Sauvegarder</button>
+                    <a href="/admin/articles" class="btn btn-ghost btn-full">Annuler</a>
+                </div>
+            </div>
+
+            <div class="admin-card admin-card-seo">
+                <h3 class="admin-card-title">🔍 SEO</h3>
+                <div class="form-group">
+                    <label class="form-label">Meta Title</label>
+                    <input type="text" name="meta_title" class="form-input" placeholder="Titre pour Google..."
+                        value="{{if .Article}}{{.Article.MetaTitle}}{{end}}" maxlength="60">
+                    <span class="form-hint">Recommandé: 50-60 caractères</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Meta Description</label>
+                    <textarea name="meta_desc" class="form-textarea" rows="3"
+                        placeholder="Description pour les moteurs de recherche..."
+                        maxlength="160">{{if .Article}}{{.Article.MetaDesc}}{{end}}</textarea>
+                    <span class="form-hint">Recommandé: 120-160 caractères</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Image à la une (URL)</label>
+                    <input type="text" name="featured_image" class="form-input" placeholder="https://..."
+                        value="{{if .Article}}{{.Article.FeaturedImage}}{{end}}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Open Graph Image (URL)</label>
+                    <input type="text" name="og_image" class="form-input" placeholder="https://..."
+                        value="{{if .Article}}{{.Article.OgImage}}{{end}}">
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    // Auto-generate slug from title
+    document.getElementById('articleTitle').addEventListener('input', function () {
+        const slugField = document.getElementById('articleSlug');
+        if (!slugField._touched) {
+            slugField.value = this.value.toLowerCase()
+                .normalize('NFD').replace(/\p{Diacritic}/gu, '')
+                .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        }
+    });
+    document.getElementById('articleSlug').addEventListener('input', function () {
+        this._touched = true;
+    });
+
+    // TinyMCE init
+    tinymce.init({
+        selector: '#content',
+        height: 500,
+        skin: 'oxide-dark',
+        content_css: 'dark',
+        plugins: ['advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview', 'searchreplace', 'visualblocks', 'code', 'fullscreen', 'insertdatetime', 'media', 'table', 'help', 'wordcount'],
+        toolbar: 'undo redo | blocks | bold italic underline strikethrough | link image media | alignleft aligncenter alignright | bullist numlist | code fullscreen | removeformat',
+        content_style: 'body { font-family: Inter, sans-serif; font-size: 16px; background: #0f0f17; color: #e2e8f0; }',
+        branding: false,
+        promotion: false
+    });
+</script>
+{{end}}

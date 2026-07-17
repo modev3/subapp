@@ -1,0 +1,116 @@
+{{template "base.html" .}}
+{{define "content"}}
+<article class="article-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="/">Accueil</a>
+            <span>›</span>
+            <a href="/blog">Blog</a>
+            {{if .Article.CategoryName}}
+            <span>›</span>
+            <a href="/categorie/{{.Article.CategorySlug}}">{{.Article.CategoryName}}</a>
+            {{end}}
+            <span>›</span>
+            <span>{{.Article.Title}}</span>
+        </nav>
+
+        <div class="article-layout">
+            <div class="article-main">
+                <!-- Header -->
+                <header class="article-header">
+                    {{if .Article.CategoryName}}
+                    <a href="/categorie/{{.Article.CategorySlug}}" class="article-tag"
+                        style="background: {{.Article.CategoryColor}}22; color: {{.Article.CategoryColor}}">
+                        {{.Article.CategoryName}}
+                    </a>
+                    {{end}}
+                    <h1 class="article-title">{{.Article.Title}}</h1>
+                    {{if .Article.Excerpt}}
+                    <p class="article-excerpt">{{.Article.Excerpt}}</p>
+                    {{end}}
+                    <div class="article-meta-full">
+                        <div class="meta-author-block">
+                            <div class="meta-avatar">{{slice .Article.AuthorName 0 1}}</div>
+                            <div>
+                                <span class="meta-author-name">{{.Article.AuthorName}}</span>
+                                <div class="meta-info">
+                                    <span>{{formatDate .Article.CreatedAt}}</span>
+                                    <span>·</span>
+                                    <span>👁 {{.Article.Views}} vues</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                {{if .Article.FeaturedImage}}
+                <div class="article-featured-img">
+                    <img src="{{.Article.FeaturedImage}}" alt="{{.Article.Title}}" loading="lazy">
+                </div>
+                {{end}}
+
+                <!-- Content -->
+                <div class="article-content prose">
+                    {{safeHTML .Article.Content}}
+                </div>
+
+                <!-- Tags -->
+                {{if .Article.Tags}}
+                <div class="article-tags">
+                    {{range .Article.Tags}}
+                    <span class="tag">{{.Name}}</span>
+                    {{end}}
+                </div>
+                {{end}}
+
+                <!-- JSON-LD -->
+                <script type="application/ld+json">
+                {
+                    "@context": "https://schema.org",
+                    "@type": "Article",
+                    "headline": "{{.Article.Title}}",
+                    "description": "{{.MetaDesc}}",
+                    "author": {"@type": "Person", "name": "{{.Article.AuthorName}}"},
+                    "datePublished": "{{.Article.CreatedAt.Format "2006-01-02"}}",
+                    "dateModified": "{{.Article.UpdatedAt.Format "2006-01-02"}}"
+                }
+                </script>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+                {{if .Recent}}
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">Articles récents</h3>
+                    <ul class="recent-list">
+                        {{range .Recent}}
+                        <li class="recent-item">
+                            <a href="/article/{{.Slug}}" class="recent-link">{{.Title}}</a>
+                            <span class="recent-date">{{formatDate .CreatedAt}}</span>
+                        </li>
+                        {{end}}
+                    </ul>
+                </div>
+                {{end}}
+
+                {{if .Categories}}
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">Catégories</h3>
+                    <ul class="cat-list">
+                        {{range .Categories}}
+                        <li>
+                            <a href="/categorie/{{.Slug}}" class="cat-link" style="color: {{.Color}}">
+                                {{.Name}}
+                                <span class="cat-count">{{.ArticleCount}}</span>
+                            </a>
+                        </li>
+                        {{end}}
+                    </ul>
+                </div>
+                {{end}}
+            </aside>
+        </div>
+    </div>
+</article>
+{{end}}

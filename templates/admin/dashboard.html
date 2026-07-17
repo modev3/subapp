@@ -1,0 +1,44 @@
+{{template "admin.html" .}}
+{{define "content"}}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value">{{.ArticleCount}}</div>
+        <div class="stat-label">Articles</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🏷</div>
+        <div class="stat-value">{{.CategoryCount}}</div>
+        <div class="stat-label">Catégories</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{.UserCount}}</div>
+        <div class="stat-label">Utilisateurs</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📄</div>
+        <div class="stat-value">{{.PageCount}}</div>
+        <div class="stat-label">Pages</div>
+    </div>
+</div>
+
+<div class="admin-actions-grid">
+    <a href="/admin/articles/new" class="admin-action-card">
+        <span class="action-icon">✏️</span>
+        <span>Nouvel article</span>
+    </a>
+    <a href="/admin/categories" class="admin-action-card">
+        <span class="action-icon">🏷</span>
+        <span>Catégories</span>
+    </a>
+    <a href="/admin/pages/new" class="admin-action-card">
+        <span class="action-icon">📄</span>
+        <span>Nouvelle page</span>
+    </a>
+    <a href="/admin/users" class="admin-action-card">
+        <span class="action-icon">👥</span>
+        <span>Utilisateurs</span>
+    </a>
+</div>
+{{end}}

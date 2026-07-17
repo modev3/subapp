@@ -1,0 +1,89 @@
+{{template "admin.html" .}}
+{{define "content"}}
+{{if .Flash}}<div class="alert alert-success">✓ {{.Flash}}</div>{{end}}
+{{if .Error}}<div class="alert alert-error">⚠ {{.Error}}</div>{{end}}
+
+<div class="admin-card">
+    <h3 class="admin-card-title">Ajouter un utilisateur</h3>
+    <form method="POST" action="/admin/users/new" class="admin-form"
+        style="display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
+        <div class="form-group" style="flex:1; min-width: 140px;">
+            <label class="form-label">Nom Utilisateur</label>
+            <input type="text" name="username" class="form-input" required>
+        </div>
+        <div class="form-group" style="flex:1; min-width: 160px;">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-input" required>
+        </div>
+        <div class="form-group" style="flex:1; min-width: 140px;">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" name="password" class="form-input" minlength="6" required>
+        </div>
+        <div class="form-group" style="width: 140px;">
+            <label class="form-label">Rôle</label>
+            <select name="role" class="form-select">
+                <option value="member">Membre</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+        <div class="form-group" style="padding-bottom: 2px;">
+            <button type="submit" class="btn btn-primary">+ Ajouter</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Utilisateur</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Inscription</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Users}}
+            <tr>
+                <td>
+                    <div class="user-row">
+                        <span class="avatar-sm">{{slice .Username 0 1}}</span>
+                        {{.Username}}
+                    </div>
+                </td>
+                <td>{{.Email}}</td>
+                <td>
+                    {{if eq .Role "admin"}}
+                    <span class="badge badge-admin">Admin</span>
+                    {{else}}
+                    <span class="badge badge-member">Membre</span>
+                    {{end}}
+                </td>
+                <td>{{formatDate .CreatedAt}}</td>
+                <td class="table-actions">
+                    {{if ne .ID $.User.ID}}
+                    <form method="POST" action="/admin/users/{{.ID}}/role" style="display:inline">
+                        <select name="role" class="form-select-sm" onchange="this.form.submit()">
+                            <option value="member" {{if eq .Role "member" }}selected{{end}}>Membre</option>
+                            <option value="admin" {{if eq .Role "admin" }}selected{{end}}>Admin</option>
+                        </select>
+                    </form>
+                    <form method="POST" action="/admin/users/{{.ID}}/delete" style="display:inline"
+                        onsubmit="return confirm('Supprimer cet utilisateur ?')">
+                        <button type="submit" class="btn-icon btn-icon-danger">🗑</button>
+                    </form>
+                    {{else}}
+                    <span class="text-muted">(vous)</span>
+                    {{end}}
+                </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="5" class="table-empty">Aucun utilisateur</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}

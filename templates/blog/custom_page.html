@@ -1,0 +1,13 @@
+{{template "base.html" .}}
+{{define "content"}}
+<section class="section">
+    <div class="container">
+        <div class="page-container prose-page">
+            <h1 class="page-title">{{.Page.Title}}</h1>
+            <div class="custom-page-content">
+                {{safeHTML .Page.Content}}
+            </div>
+        </div>
+    </div>
+</section>
+{{end}}

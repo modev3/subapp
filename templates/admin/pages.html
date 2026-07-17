@@ -1,0 +1,45 @@
+{{template "admin.html" .}}
+{{define "content"}}
+{{if .Flash}}<div class="alert alert-success">✓ {{.Flash}}</div>{{end}}
+
+<div class="admin-toolbar">
+    <a href="/admin/pages/new" class="btn btn-primary">+ Nouvelle page</a>
+</div>
+
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Slug</th>
+                <th>Statut</th>
+                <th>Nav</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Pages}}
+            <tr>
+                <td><a href="/p/{{.Slug}}" target="_blank" class="table-link">{{.Title}}</a></td>
+                <td><code class="code-sm">{{.Slug}}</code></td>
+                <td><span class="status-badge status-{{.Status}}">{{.Status}}</span></td>
+                <td>{{if .ShowInNav}}✓{{else}}—{{end}}</td>
+                <td>{{formatDate .CreatedAt}}</td>
+                <td class="table-actions">
+                    <a href="/admin/pages/{{.ID}}/edit" class="btn-icon" title="Modifier">✏️</a>
+                    <form method="POST" action="/admin/pages/{{.ID}}/delete" style="display:inline"
+                        onsubmit="return confirm('Supprimer ?')">
+                        <button type="submit" class="btn-icon btn-icon-danger">🗑</button>
+                    </form>
+                </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="6" class="table-empty">Aucune page</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}
