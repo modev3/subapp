@@ -56,13 +56,9 @@
                 <span>{{.SiteName}}</span>
                 {{end}}
             </a>
-            <button class="nav-toggle" id="navToggle" aria-label="Menu" onclick="
-                document.getElementById('navLinks').classList.toggle('open'); 
-                const act = document.querySelector('.nav-actions'); if(act) act.classList.toggle('open'); 
-                this.textContent = this.textContent.trim() === '☰' ? '✕' : '☰';
-            ">☰</button>
+            <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
             <ul class="nav-links" id="navLinks">
-                <li><a href="/blog" class="nav-link {{if eq .Active " blog"}}active{{end}}">Blog</a></li>
+                <li><a href="/blog" class="nav-link{{if eq .Active `blog`}} active{{end}}">Blog</a></li>
                 {{range .NavPages}}
                 <li><a href="/p/{{.Slug}}" class="nav-link">{{.Title}}</a></li>
                 {{end}}
